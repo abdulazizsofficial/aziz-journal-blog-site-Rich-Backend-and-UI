@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+{% block body %}
+<style>
+  .single-page {
+    width: min(900px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 36px 0 70px;
+  }
+
+  .single-banner {
+    width: 100%;
+    aspect-ratio: 16 / 8;
+    overflow: hidden;
+    background: #e1dbd2;
+    border: 1px solid var(--line);
+  }
+
+  .single-banner img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+
+  .single-details {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-top: 0;
+    padding: 30px 36px 34px;
+  }
+
+  .single-title {
+    margin: 8px 0 14px;
+    font-size: clamp(34px, 6vw, 64px);
+    line-height: 1.02;
+    font-weight: 800;
+    letter-spacing: 0;
+  }
+
+  .single-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-bottom: 26px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .single-meta strong {
+    color: var(--ink);
+  }
+
+  .single-content {
+    max-width: 720px;
+    color: #242424;
+    font-size: 18px;
+    line-height: 1.75;
+  }
+
+  .single-content p {
+    margin: 0;
+    white-space: pre-line;
+  }
+
+  .post-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+  }
+
+  .action-link,
+  .comment-action {
+    display: inline-flex;
+    min-height: 38px;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 14px;
+    border: 1px solid var(--line);
+    background: #ffffff;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .action-link.primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  .action-link:hover,
+  .comment-action:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .action-link.primary:hover {
+    background: var(--accent-dark);
+    color: #ffffff;
+  }
+
+  .comments-section {
+    margin-top: 22px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    padding: 16px;
+  }
+
+  .comments-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .comments-title {
+    margin: 0;
+    font-size: clamp(19px, 3vw, 25px);
+    line-height: 1;
+    font-weight: 800;
+  }
+
+  .comment-count {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  .comment-list {
+    display: grid;
+    gap: 8px;
+  }
+
+  .comment-card {
+    border: 1px solid var(--line);
+    background: var(--paper);
+    padding: 9px 11px;
+  }
+
+  .comment-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .comment-author {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .comment-avatar {
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  .comment-date {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .comment-text {
+    margin: 0;
+    color: #3d3d3d;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .comment-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .comment-action {
+    min-height: 26px;
+    padding: 5px 8px;
+    font-size: 10px;
+  }
+
+  .comment-action.delete {
+    color: var(--accent-dark);
+  }
+
+  .empty-comments {
+    border: 1px dashed var(--line);
+    padding: 12px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 620px) {
+    .single-page {
+      width: min(100% - 24px, 900px);
+      padding-top: 24px;
+    }
+
+    .single-banner {
+      aspect-ratio: 4 / 3;
+    }
+
+    .single-details,
+    .comments-section {
+      padding: 20px 16px;
+    }
+
+    .post-actions {
+      flex-direction: column;
+    }
+
+    .action-link {
+      width: 100%;
+    }
+
+    .comments-head,
+    .comment-top {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+</style>
+
+<main class="single-page">
+  <div class="single-banner">
+    {% if data.banner_image %}
+      <img src="{{ data.banner_image.url }}" alt="{{ data.title }}">
+    {% endif %}
+  </div>
+
+  <article class="single-details">
+    <span class="label">{{ data.category|default:"News" }}</span>
+    <h1 class="single-title">{{ data.title }}</h1>
+    <div class="single-meta">
+      <span>By <strong>{{ data.author }}</strong></span>
+      <span>{{ data.published_date|date:"F d, Y" }}</span>
+    </div>
+
+    <div class="single-content">
+      <p>{{ data.content }}</p>
+    </div>
+
+    <div class="post-actions">
+      <a class="action-link" href="{% url 'blogPage' %}">Back to Blog</a>
+      {% if request.user.is_authenticated %}
+        <a class="action-link primary" href="{% url 'CommentAdd' data.id %}">Add Comment</a>
+      {% else %}
+        <a class="action-link primary" href="{% url 'loginpage' %}">Login to Comment</a>
+      {% endif %}
+      {% if request.user.role == 'Author' and data.author == request.user %}
+        <a class="action-link" href="{% url 'PostEdit' data.id %}">Edit Post</a>
+        <a class="action-link" href="{% url 'PostDelete' data.id %}">Delete Post</a>
+      {% endif %}
+    </div>
+  </article>
+
+  <section class="comments-section">
+    <div class="comments-head">
+      <h2 class="comments-title">Comments</h2>
+      <span class="comment-count">{{ comments|length }} total</span>
+    </div>
+
+    {% if comments %}
+      <div class="comment-list">
+        {% for comment in comments %}
+          <div class="comment-card">
+            <div class="comment-top">
+              <div class="comment-author">
+                <span class="comment-avatar">{{ comment.author.username|slice:":1" }}</span>
+                <span>{{ comment.author.username }}</span>
+              </div>
+              <span class="comment-date">{{ comment.created_at|date:"F d, Y" }}</span>
+            </div>
+            <p class="comment-text">{{ comment.Comment }}</p>
+            {% if request.user.is_authenticated and comment.author == request.user %}
+              <div class="comment-actions">
+                <a class="comment-action" href="{% url 'CommentEdit' comment.id %}">Edit</a>
+                <a class="comment-action delete" href="{% url 'CommentDelete' comment.id %}">Delete</a>
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-comments">
+        No comments yet. Start the discussion with the comment button.
+      </div>
+    {% endif %}
+  </section>
+</main>
+{% endblock body %}

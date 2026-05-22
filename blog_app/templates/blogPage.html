@@ -1,0 +1,394 @@
+{% extends 'base.html' %}
+{% block body %}
+<style>
+  .blog-page {
+    padding: 42px 0 72px;
+  }
+
+  .lead-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.16fr) minmax(320px, .84fr);
+    gap: 18px;
+    margin-bottom: 38px;
+  }
+
+  .featured-card,
+  .side-card,
+  .story-card {
+    text-decoration: none;
+  }
+
+  .featured-card {
+    min-height: 420px;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    background: #191919;
+  }
+
+  .featured-card img,
+  .side-card img,
+  .story-card img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    background: #ded8cf;
+  }
+
+  .featured-card img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .featured-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 22%, rgba(0,0,0,.78) 100%);
+  }
+
+  .featured-content {
+    width: min(92%, 640px);
+    position: relative;
+    z-index: 1;
+    padding: 0 28px 34px;
+    color: #ffffff;
+  }
+
+  .featured-title {
+    margin: 0 0 12px;
+    max-width: 680px;
+    font-size: clamp(25px, 4vw, 42px);
+    line-height: 1.04;
+    font-weight: 800;
+    letter-spacing: 0;
+  }
+
+  .meta {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .featured-card .meta {
+    color: rgba(255,255,255,.78);
+  }
+
+  .side-list {
+    display: grid;
+    gap: 18px;
+  }
+
+  .side-card {
+    display: grid;
+    grid-template-columns: 48% 1fr;
+    align-items: start;
+    gap: 22px;
+  }
+
+  .side-image {
+    aspect-ratio: 1.45 / 1;
+    overflow: hidden;
+    background: #ded8cf;
+  }
+
+  .side-title {
+    margin: 0 0 10px;
+    font-size: clamp(20px, 2.4vw, 28px);
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: 0;
+  }
+
+  .section-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 22px 0 34px;
+  }
+
+  .section-heading h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .section-heading::before {
+    content: "";
+    width: 2px;
+    height: 24px;
+    background: var(--accent);
+  }
+
+  .section-heading::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: #8d877f;
+  }
+
+  .view-all {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .story-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 26px 18px;
+  }
+
+  .story-image {
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    margin-bottom: 18px;
+    background: #ded8cf;
+  }
+
+  .story-title {
+    margin: 0 0 9px;
+    font-size: 15px;
+    line-height: 1.16;
+    font-weight: 800;
+    letter-spacing: 0;
+  }
+
+  .side-title a,
+  .story-title a {
+    text-decoration: none;
+  }
+
+  .post-tools,
+  .comment-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .tool-link {
+    display: inline-flex;
+    min-height: 30px;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 10px;
+    border: 1px solid var(--line);
+    background: var(--white);
+    color: #151515;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .tool-link.primary,
+  .tool-link.delete:hover {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  .tool-link.delete {
+    color: var(--accent-dark);
+  }
+
+  .comments-preview {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+
+  .comments-preview h3 {
+    margin: 0 0 10px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0;
+  }
+
+  .comment-card {
+    padding: 10px 0;
+    border-bottom: 1px solid #e6e0d7;
+  }
+
+  .comment-card:last-child {
+    border-bottom: 0;
+  }
+
+  .comment-author {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .comment-text {
+    margin: 0;
+    color: #4e4e4e;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .empty-state {
+    padding: 80px 0;
+    text-align: center;
+  }
+
+  .empty-state h1 {
+    margin: 0 0 12px;
+    font-size: clamp(30px, 5vw, 52px);
+    line-height: 1;
+  }
+
+  .empty-state p {
+    margin: 0 0 24px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 900px) {
+    .lead-grid,
+    .side-card {
+      grid-template-columns: 1fr;
+    }
+
+    .featured-card {
+      min-height: 360px;
+    }
+
+    .story-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .blog-page {
+      padding-top: 24px;
+    }
+
+    .featured-content {
+      padding: 0 18px 24px;
+    }
+
+    .story-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<main class="site-shell blog-page">
+  {% if data %}
+    <section class="lead-grid">
+      {% for post in data %}
+        {% if forloop.first %}
+          <article class="featured-card">
+            {% if post.banner_image %}
+              <img src="{{ post.banner_image.url }}" alt="{{ post.title }}">
+            {% endif %}
+            <div class="featured-content">
+              <span class="label">{{ post.category|default:"News" }}</span>
+              <h1 class="featured-title">{{ post.title }}</h1>
+              <span class="meta">{{ post.published_date|date:"F d, Y" }}</span>
+              <div class="post-tools">
+                <a class="tool-link primary" href="{% url 'postsingleview' post.id %}">Read More</a>
+                {% if request.user.is_authenticated %}
+                  <a class="tool-link" href="{% url 'CommentAdd' post.id %}">Comment</a>
+                {% endif %}
+                {% if request.user.role == 'Author' and post.author == request.user %}
+                  <a class="tool-link" href="{% url 'PostEdit' post.id %}">Edit</a>
+                  <a class="tool-link delete" href="{% url 'PostDelete' post.id %}">Delete</a>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+          <div class="side-list">
+        {% elif forloop.counter <= 3 %}
+            <article class="side-card">
+              <a class="side-image" href="{% url 'postsingleview' post.id %}">
+                {% if post.banner_image %}
+                  <img src="{{ post.banner_image.url }}" alt="{{ post.title }}">
+                {% endif %}
+              </a>
+              <div>
+                <span class="label">{{ post.category|default:"News" }}</span>
+                <h2 class="side-title"><a class="featured-card-link" href="{% url 'postsingleview' post.id %}">{{ post.title }}</a></h2>
+                <span class="meta">{{ post.published_date|date:"F d, Y" }}</span>
+                <div class="post-tools">
+                  {% if request.user.is_authenticated %}
+                    <a class="tool-link" href="{% url 'CommentAdd' post.id %}">Comment</a>
+                  {% endif %}
+                  {% if request.user.role == 'Author' and post.author == request.user %}
+                    <a class="tool-link" href="{% url 'PostEdit' post.id %}">Edit</a>
+                    <a class="tool-link delete" href="{% url 'PostDelete' post.id %}">Delete</a>
+                  {% endif %}
+                </div>
+              </div>
+            </article>
+        {% endif %}
+      {% endfor %}
+          </div>
+    </section>
+
+    <div class="section-heading">
+      <h2>Latest Stories</h2>
+      <a class="view-all" href="{% url 'blogPage' %}">View All -></a>
+    </div>
+
+    <section class="story-grid">
+      {% for post in data %}
+        {% if forloop.counter > 3 %}
+          <article class="story-card">
+            <a class="story-image" href="{% url 'postsingleview' post.id %}">
+              {% if post.banner_image %}
+                <img src="{{ post.banner_image.url }}" alt="{{ post.title }}">
+              {% endif %}
+            </a>
+            <span class="label">{{ post.category|default:"News" }}</span>
+            <h2 class="story-title"><a href="{% url 'postsingleview' post.id %}">{{ post.title }}</a></h2>
+            <span class="meta">{{ post.published_date|date:"F d, Y" }}</span>
+            <div class="post-tools">
+              {% if request.user.is_authenticated %}
+                <a class="tool-link" href="{% url 'CommentAdd' post.id %}">Comment</a>
+              {% endif %}
+              {% if request.user.role == 'Author' and post.author == request.user %}
+                <a class="tool-link" href="{% url 'PostEdit' post.id %}">Edit</a>
+                <a class="tool-link delete" href="{% url 'PostDelete' post.id %}">Delete</a>
+              {% endif %}
+            </div>
+
+            <div class="comments-preview">
+              <h3>Comments</h3>
+              {% for comment in all_comments %}
+                {% if comment.post.id == post.id %}
+                  <div class="comment-card">
+                    <span class="comment-author">{{ comment.author.username }}</span>
+                    <p class="comment-text">{{ comment.Comment|truncatewords:16 }}</p>
+                    {% if request.user.is_authenticated and comment.author == request.user %}
+                      <div class="comment-tools">
+                        <a class="tool-link" href="{% url 'CommentEdit' comment.id %}">Edit</a>
+                        <a class="tool-link delete" href="{% url 'CommentDelete' comment.id %}">Delete</a>
+                      </div>
+                    {% endif %}
+                  </div>
+                {% endif %}
+              {% empty %}
+                <p class="comment-text">No comments yet.</p>
+              {% endfor %}
+            </div>
+          </article>
+        {% endif %}
+      {% endfor %}
+    </section>
+  {% else %}
+    <section class="empty-state">
+      <h1>No posts yet</h1>
+      <p>Create your first article to fill this magazine layout.</p>
+      {% if request.user.role == 'Author' %}
+        <a class="tool-link primary" href="{% url 'PostAdd' %}">Create Post</a>
+      {% endif %}
+    </section>
+  {% endif %}
+</main>
+{% endblock body %}

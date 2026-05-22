@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% block body %}
+<style>
+  .auth-page {
+    min-height: calc(100vh - 73px);
+    display: grid;
+    grid-template-columns: minmax(340px, 450px) minmax(0, 1fr);
+    gap: 56px;
+    align-items: center;
+    padding: 58px 0;
+  }
+
+  .auth-visual {
+    min-height: 580px;
+    position: relative;
+    overflow: hidden;
+    background: #1c1c1c;
+  }
+
+  .auth-visual::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(0,0,0,.02), rgba(0,0,0,.72)),
+      url("https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1100&q=80") center/cover;
+  }
+
+  .auth-visual-content {
+    position: absolute;
+    left: 30px;
+    right: 30px;
+    bottom: 34px;
+    color: #ffffff;
+  }
+
+  .auth-visual-content h1 {
+    margin: 0 0 12px;
+    max-width: 560px;
+    font-size: clamp(34px, 5vw, 62px);
+    line-height: .98;
+    font-weight: 800;
+    letter-spacing: 0;
+  }
+
+  .auth-visual-content p {
+    max-width: 450px;
+    margin: 0;
+    color: rgba(255,255,255,.76);
+    line-height: 1.6;
+  }
+
+  .auth-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    padding: 34px;
+  }
+
+  .auth-card h2 {
+    margin: 0 0 8px;
+    font-size: 32px;
+    line-height: 1;
+    font-weight: 800;
+  }
+
+  .auth-card .intro {
+    margin: 0 0 26px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .auth-form label {
+    display: block;
+    margin: 16px 0 7px;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  .auth-form input,
+  .auth-form select {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 13px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    outline: none;
+  }
+
+  .auth-form input[type="file"] {
+    padding: 11px;
+  }
+
+  .auth-form input:focus,
+  .auth-form select:focus {
+    border-color: var(--accent);
+    background: #ffffff;
+  }
+
+  .auth-form ul,
+  .auth-form .helptext {
+    display: block;
+    margin: 8px 0 0;
+    padding-left: 18px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .auth-form .errorlist {
+    margin: 12px 0;
+    padding: 11px 13px;
+    list-style-position: inside;
+    background: #fff1ef;
+    color: var(--accent-dark);
+    border-left: 3px solid var(--accent);
+  }
+
+  .auth-submit {
+    width: 100%;
+    min-height: 50px;
+    margin-top: 22px;
+    border: 0;
+    background: var(--accent);
+    color: #ffffff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .auth-submit:hover {
+    background: var(--accent-dark);
+  }
+
+  .auth-switch {
+    margin: 20px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .auth-switch a {
+    color: var(--accent);
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  @media (max-width: 860px) {
+    .auth-page {
+      grid-template-columns: 1fr;
+    }
+
+    .auth-card {
+      order: 2;
+    }
+
+    .auth-visual {
+      min-height: 330px;
+      order: 1;
+    }
+  }
+</style>
+
+<main class="site-shell auth-page">
+  <section class="auth-card">
+    <h2>Register</h2>
+    <p class="intro">Create an account to publish or join the discussion.</p>
+    <form class="auth-form" method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ regdata }}
+      <button class="auth-submit" type="submit">Register</button>
+    </form>
+    <p class="auth-switch">Already registered? <a href="{% url 'loginpage' %}">Login instead</a></p>
+  </section>
+
+  <section class="auth-visual">
+    <div class="auth-visual-content">
+      <span class="label">Join The Desk</span>
+      <h1>Publish stories with a sharper editorial look.</h1>
+      <p>The same red tags, crisp typography, and warm newsprint background continue from the blog page.</p>
+    </div>
+  </section>
+</main>
+{% endblock body %}

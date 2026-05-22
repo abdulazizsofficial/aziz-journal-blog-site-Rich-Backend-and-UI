@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% block body %}
+<style>
+  .form-page {
+    min-height: calc(100vh - 73px);
+    display: grid;
+    place-items: center;
+    padding: 54px 0;
+  }
+
+  .form-card {
+    width: min(680px, 100%);
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--ink);
+    padding: 34px;
+  }
+
+  .form-card.comment-card-form,
+  .form-card.profile-card-form {
+    width: min(460px, 100%);
+    padding: 22px;
+  }
+
+  .form-title {
+    margin: 0 0 8px;
+    font-size: clamp(28px, 5vw, 46px);
+    line-height: 1;
+    font-weight: 800;
+  }
+
+  .form-subtitle {
+    margin: 0 0 26px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .styled-form label {
+    display: block;
+    margin: 16px 0 7px;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  .styled-form input,
+  .styled-form select,
+  .styled-form textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 13px 14px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    outline: none;
+  }
+
+  .styled-form textarea {
+    min-height: 132px;
+    resize: vertical;
+    line-height: 1.7;
+  }
+
+  .comment-card-form .styled-form textarea {
+    min-height: 76px;
+  }
+
+  .comment-card-form .form-title,
+  .profile-card-form .form-title {
+    font-size: clamp(23px, 4vw, 32px);
+  }
+
+  .comment-card-form .form-subtitle,
+  .profile-card-form .form-subtitle {
+    margin-bottom: 16px;
+    font-size: 13px;
+  }
+
+  .comment-card-form .styled-form label,
+  .profile-card-form .styled-form label {
+    margin-top: 10px;
+    font-size: 10px;
+  }
+
+  .styled-form input:focus,
+  .styled-form select:focus,
+  .styled-form textarea:focus {
+    border-color: var(--accent);
+    background: #ffffff;
+  }
+
+  .styled-form input[type="file"] {
+    padding: 11px;
+  }
+
+  .styled-form .helptext {
+    display: block;
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .styled-form ul {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .styled-form .errorlist {
+    margin: 12px 0;
+    padding: 12px 14px;
+    list-style-position: inside;
+    background: #fff1ef;
+    color: var(--accent-dark);
+    border-left: 3px solid var(--accent);
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+
+  .submit-btn,
+  .back-btn {
+    min-height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 18px;
+    border: 1px solid var(--line);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .submit-btn {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  .submit-btn:hover {
+    background: var(--accent-dark);
+  }
+
+  .back-btn {
+    background: #ffffff;
+    color: var(--ink);
+  }
+
+  .back-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  @media (max-width: 560px) {
+    .form-card {
+      padding: 24px 18px;
+    }
+
+    .submit-btn,
+    .back-btn {
+      width: 100%;
+    }
+  }
+</style>
+
+<main class="site-shell form-page">
+  <section class="form-card {% if comment %}comment-card-form{% endif %}{% if profile %} profile-card-form{% endif %}">
+    <span class="label">
+      {% if comment %}Comment{% elif profile %}Profile{% elif post %}Post{% elif Catagory %}Category{% else %}Form{% endif %}
+    </span>
+    <h1 class="form-title">
+      {% if Catagory %}{{ Catagory }}{% elif post %}{{ post }}{% elif comment %}{{ comment }}{% elif profile %}{{ profile }}{% else %}Submit Details{% endif %}
+    </h1>
+    <p class="form-subtitle">
+      {% if comment %}
+        Write a clear response and join the discussion.
+      {% elif profile %}
+        Update your public account details and profile image.
+      {% elif post %}
+        Add a title, category, image, and story content for the magazine layout.
+      {% else %}
+        Fill in the details below and save your changes.
+      {% endif %}
+    </p>
+
+    <form class="styled-form" method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ data }}
+      <div class="form-actions">
+        <button class="submit-btn" type="submit">Submit</button>
+        <a class="back-btn" href="{% url 'blogPage' %}">Back to Blog</a>
+      </div>
+    </form>
+  </section>
+</main>
+{% endblock body %}
